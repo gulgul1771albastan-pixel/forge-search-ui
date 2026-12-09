@@ -236,7 +236,7 @@ body.dark .wordmark{color:#88c0d0}
 'use strict';
 const $ = id => document.getElementById(id);
 const KEY='cleanSearchPrefs_v1', BOOKS='cleanSearchBookmarks_v1', HIST='cleanSearchHistory_v1';
-const defaults={instanceUrl:'https://forge-search-proxy.jarviser.workers.dev',theme:'system',bgMode:'split',bgColor:'#ffffff',safeSearch:'0',openNewTab:true,suggestToggle:true,historyToggle:true,thumbToggle:true,languageSelect:'all',timeRange:'',resultsCount:'10',imageOpacity:'1'};
+const defaults={instanceUrl:'',theme:'system',bgMode:'split',bgColor:'#ffffff',safeSearch:'0',openNewTab:true,suggestToggle:true,historyToggle:true,thumbToggle:true,languageSelect:'all',timeRange:'',resultsCount:'10',imageOpacity:'1'};
 let prefs={...defaults,...read(KEY,{})}, currentQuery='', currentCategory='general', currentPage=1, lastResults=[], suggestions=[], activeSuggestion=-1, suggestTimer=null, requestController=null, imageData='';
 function read(key,fallback){try{const x=localStorage.getItem(key);return x?JSON.parse(x):fallback}catch{return fallback}}
 function write(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{toast('Browser storage is full. Try a smaller background image.');}}
@@ -244,7 +244,7 @@ function icon(name){return `<svg class="icon" aria-hidden="true"><use href="#i-$
 function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2400)}
 function safeText(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function safeUrl(s){try{const u=new URL(s);return ['http:','https:'].includes(u.protocol)?u.href:'#'}catch{return '#'}}
-function rootUrl(){return 'https://forge-search-proxy.jarviser.workers.dev'}
+function rootUrl(){return location.origin}
 function isDark(){return prefs.theme==='dark'||(prefs.theme==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)}
 function applyPrefs(){
  document.body.classList.toggle('dark',isDark());
@@ -269,7 +269,7 @@ function collectSettings(){
   const el=$(id),key=({themeSelect:'theme'})[id]||id;
   prefs[key]=el.type==='checkbox'?el.checked:el.value;
  }
- prefs.instanceUrl='https://forge-search-proxy.jarviser.workers.dev';
+ prefs.instanceUrl=location.origin;
 }
 function openSettings(section){$('settingsOverlay').classList.add('open');$('settingsOverlay').setAttribute('aria-hidden','false');syncSettings();if(section){const node=section==='history'?'historyList':section==='bookmarks'?'bookmarkList':null;if(node)setTimeout(()=>$(node).scrollIntoView({behavior:'smooth',block:'start'}),50)}}
 function closeSettings(){$('settingsOverlay').classList.remove('open');$('settingsOverlay').setAttribute('aria-hidden','true')}
