@@ -206,7 +206,7 @@ body.dark .wordmark{color:#88c0d0}
   </section>
   <section class="setting-section">
    <h3>Search</h3>
-   <div class="setting-row"><label for="instanceUrl">SearXNG URL</label><input type="url" id="instanceUrl" placeholder="https://search.example.com"></div>
+   
    <div class="setting-row"><label for="safeSearch">SafeSearch</label><select id="safeSearch"><option value="0">Off</option><option value="1">Moderate</option><option value="2">Strict</option></select></div>
    <div class="setting-row"><label for="openNewTab">Open results in new tab</label><input type="checkbox" id="openNewTab" checked></div>
    <div class="setting-row"><label for="suggestToggle">Autocomplete suggestions</label><input type="checkbox" id="suggestToggle" checked></div>
@@ -236,7 +236,7 @@ body.dark .wordmark{color:#88c0d0}
 'use strict';
 const $ = id => document.getElementById(id);
 const KEY='cleanSearchPrefs_v1', BOOKS='cleanSearchBookmarks_v1', HIST='cleanSearchHistory_v1';
-const defaults={instanceUrl:'https://forge-search-8e6r.onrender.com',theme:'system',bgMode:'split',bgColor:'#ffffff',safeSearch:'0',openNewTab:true,suggestToggle:true,historyToggle:true,thumbToggle:true,languageSelect:'all',timeRange:'',resultsCount:'10',imageOpacity:'1'};
+const defaults={instanceUrl:'https://forge-search-proxy.jarviser.workers.dev',theme:'system',bgMode:'split',bgColor:'#ffffff',safeSearch:'0',openNewTab:true,suggestToggle:true,historyToggle:true,thumbToggle:true,languageSelect:'all',timeRange:'',resultsCount:'10',imageOpacity:'1'};
 let prefs={...defaults,...read(KEY,{})}, currentQuery='', currentCategory='general', currentPage=1, lastResults=[], suggestions=[], activeSuggestion=-1, suggestTimer=null, requestController=null, imageData='';
 function read(key,fallback){try{const x=localStorage.getItem(key);return x?JSON.parse(x):fallback}catch{return fallback}}
 function write(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{toast('Browser storage is full. Try a smaller background image.');}}
@@ -244,7 +244,7 @@ function icon(name){return `<svg class="icon" aria-hidden="true"><use href="#i-$
 function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2400)}
 function safeText(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function safeUrl(s){try{const u=new URL(s);return ['http:','https:'].includes(u.protocol)?u.href:'#'}catch{return '#'}}
-function rootUrl(){let s=(prefs.instanceUrl||location.origin).trim().replace(/\/+$/,'');return s||location.origin}
+function rootUrl(){return 'https://forge-search-proxy.jarviser.workers.dev'}
 function isDark(){return prefs.theme==='dark'||(prefs.theme==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)}
 function applyPrefs(){
  document.body.classList.toggle('dark',isDark());
@@ -255,7 +255,7 @@ function applyPrefs(){
  if(imageData)document.body.style.setProperty('--custom-bg',`url("${imageData}")`);else document.body.style.removeProperty('--custom-bg');
 }
 function syncSettings(){
- for(const id of ['instanceUrl','themeSelect','bgMode','bgColor','safeSearch','openNewTab','suggestToggle','historyToggle','thumbToggle','languageSelect','timeRange','resultsCount','imageOpacity']){
+ for(const id of ['themeSelect','bgMode','bgColor','safeSearch','openNewTab','suggestToggle','historyToggle','thumbToggle','languageSelect','timeRange','resultsCount','imageOpacity']){
   const el=$(id);if(!el)continue;const key=({themeSelect:'theme'})[id]||id;
   if(el.type==='checkbox')el.checked=!!prefs[key];else if(prefs[key]!==undefined)el.value=prefs[key];
  }
@@ -265,11 +265,11 @@ function syncSettings(){
  renderSavedLists();
 }
 function collectSettings(){
- for(const id of ['instanceUrl','themeSelect','bgMode','bgColor','safeSearch','openNewTab','suggestToggle','historyToggle','thumbToggle','languageSelect','timeRange','resultsCount','imageOpacity']){
+ for(const id of ['themeSelect','bgMode','bgColor','safeSearch','openNewTab','suggestToggle','historyToggle','thumbToggle','languageSelect','timeRange','resultsCount','imageOpacity']){
   const el=$(id),key=({themeSelect:'theme'})[id]||id;
   prefs[key]=el.type==='checkbox'?el.checked:el.value;
  }
- prefs.instanceUrl=(prefs.instanceUrl||location.origin).replace(/\/+$/,'');
+ prefs.instanceUrl='https://forge-search-proxy.jarviser.workers.dev';
 }
 function openSettings(section){$('settingsOverlay').classList.add('open');$('settingsOverlay').setAttribute('aria-hidden','false');syncSettings();if(section){const node=section==='history'?'historyList':section==='bookmarks'?'bookmarkList':null;if(node)setTimeout(()=>$(node).scrollIntoView({behavior:'smooth',block:'start'}),50)}}
 function closeSettings(){$('settingsOverlay').classList.remove('open');$('settingsOverlay').setAttribute('aria-hidden','true')}
